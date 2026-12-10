@@ -1,122 +1,100 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import AuthScreen from './components/AuthScreen'
+import { useConfirm } from './components/ConfirmProvider'
+import EditorView from './components/EditorView'
+import GraphView from './components/GraphView'
+import SettingsModal from './components/SettingsModal'
+import VaultPanel from './components/VaultPanel'
+import { useIdeaStore } from './hooks/useIdeaStore'
+import { useSettings } from './hooks/useSettings'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const store = useIdeaStore()
+  const settings = useSettings()
+  const confirm = useConfirm()
+
+  const [session, setSession] = useState(null) // null = signed out, otherwise the label shown in the vault
+  const [screen, setScreen] = useState('editor') // 'editor' | 'graph'
+  const [vaultOpen, setVaultOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  const { notes, activeId } = store
+  const activeNote = notes.find((n) => n.id === activeId)
+
+  const openNote = (id) => { store.setActiveId(id); setScreen('editor') }
+
+  const enter = (label) => {
+    openNote(store.ensureSeeded())
+    setSession(label)
+  }
+
+  const newNote = () => {
+    const n = store.createNote()
+    setVaultOpen(false)
+    openNote(n.id)
+  }
+
+  const deleteNote = async (id) => {
+    const note = notes.find((n) => n.id === id)
+    if (note && !(await confirm(`Delete "${note.title}"? This can't be undone.`, 'Delete'))) return
+    store.deleteNote(id)
+  }
+
+  const logout = async () => {
+    if (!(await confirm('Log out of Idea Graph? Your notes stay saved on this device.', 'Log out'))) return
+    setVaultOpen(false)
+    setSession(null)
+  }
+
+  if (!session) return <AuthScreen onEnter={enter} />
+
+  const nav = { onSettings: () => setSettingsOpen(true), onMenu: () => setVaultOpen(true) }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="fixed inset-0 overflow-hidden bg-[linear-gradient(165deg,var(--bg-deep)_0%,var(--bg-mid)_46%,var(--bg-glow-soft)_100%)]">
+      {screen === 'editor' ? (
+        activeNote ? (
+          <EditorView
+            key={activeNote.id}
+            note={activeNote}
+            notes={notes}
+            onUpdate={store.updateNote}
+            onOpenNote={openNote}
+            onGraph={() => setScreen('graph')}
+            {...nav}
+          />
+        ) : (
+          <div className="grid h-full place-items-center px-6 text-center text-white/80">
+            <div>
+              <p className="mb-4 text-lg font-bold">No note open</p>
+              <button onClick={newNote} className="rounded-full border-0 bg-white px-5 py-3 font-extrabold text-accent-deep">+ New Note</button>
+              <button onClick={() => setScreen('graph')} className="ml-3 rounded-full border border-white/40 bg-white/14 px-5 py-3 font-bold text-white">Open graph</button>
+              <button onClick={nav.onMenu} className="ml-3 rounded-full border border-white/40 bg-white/14 px-5 py-3 font-bold text-white">Menu</button>
+            </div>
+          </div>
+        )
+      ) : (
+        <GraphView
+          store={store}
+          onBack={() => setScreen('editor')}
+          onOpenNote={openNote}
+          {...nav}
+        />
+      )}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {vaultOpen && (
+        <VaultPanel
+          notes={notes}
+          activeId={activeId}
+          accountLabel={session}
+          onSelect={(id) => { openNote(id); setVaultOpen(false) }}
+          onDelete={deleteNote}
+          onNew={newNote}
+          onLogout={logout}
+          onClose={() => setVaultOpen(false)}
+        />
+      )}
+      {settingsOpen && <SettingsModal api={settings} onClose={() => setSettingsOpen(false)} />}
+    </div>
   )
 }
-
-export default App

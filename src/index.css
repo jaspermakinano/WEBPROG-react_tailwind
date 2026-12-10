@@ -1,111 +1,108 @@
+@import "tailwindcss";
+
+/* Theme colors that the Settings panel changes at runtime (set on :root by useSettings) */
+@theme inline {
+  --color-bg-deep: var(--bg-deep);
+  --color-bg-mid: var(--bg-mid);
+  --color-bg-glow: var(--bg-glow);
+  --color-bg-glow-soft: var(--bg-glow-soft);
+}
+
+/* Static design tokens */
+@theme {
+  --color-paper: #f8f4fc;
+  --color-paper-edge: #eadffa;
+  --color-ink: #2a2140;
+  --color-ink-soft: #5c5274;
+  --color-ink-faint: #8c82a3;
+  --color-line: #e0d3f2;
+  --color-accent: #7c3aed;
+  --color-accent-deep: #5b21b6;
+  --color-accent-soft: #ad8aef;
+  --color-accent-tint: #f1e9fc;
+  --color-danger: #e0577a;
+  --color-danger-deep: #c23f61;
+
+  --radius-panel: 26px;
+  --radius-card: 16px;
+  --radius-chip: 11px;
+
+  --shadow-soft: 0 12px 26px rgba(24, 9, 52, 0.22);
+  --shadow-deep: 0 26px 54px rgba(24, 9, 52, 0.34);
+  --shadow-card: 0 18px 40px rgba(38, 16, 74, 0.16);
+
+  --animate-slide-in: slide-in 0.18s ease;
+  @keyframes slide-in {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+}
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --bg-deep: #241154;
+  --bg-mid: #4a2a92;
+  --bg-glow: #7c4fd6;
+  --bg-glow-soft: #a883e8;
+}
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    font-family: var(--font-ui, 'Quicksand'), -apple-system, BlinkMacSystemFont, sans-serif;
+    width: 100%;
+    overflow: hidden;
+    color: #fff;
+    background: var(--bg-deep);
+  }
+  button { cursor: pointer; font-family: inherit; }
+  input, select { font-family: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 2.5px solid #fff;
+    outline-offset: 2px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* iOS zooms the page when a focused field is under 16px */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="range"]):not([type="color"]), select { font-size: 16px !important; }
 }
 
-body {
-  margin: 0;
+/* ---- Pieces that are awkward as utilities ---- */
+
+/* Decorative dotted waves on the sign-in screen */
+.bg-decor::before, .bg-decor::after {
+  content: ""; position: absolute; width: 900px; height: 900px;
+  background-image: radial-gradient(circle, rgba(255,255,255,.32) 1.3px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+.bg-decor::before {
+  top: -300px; right: -260px; opacity: .4; transform: rotate(-10deg);
+  clip-path: polygon(18% 0%, 100% 5%, 100% 62%, 48% 100%, 0% 78%, 8% 30%);
+}
+.bg-decor::after {
+  bottom: -320px; left: -300px; opacity: .22; transform: rotate(8deg);
+  clip-path: polygon(0% 28%, 58% 0%, 100% 30%, 78% 100%, 0% 100%);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+/* Graph canvas background */
+.graph-bg {
+  background-color: var(--bg-mid);
+  background-image:
+    radial-gradient(circle at 12% 88%, rgba(255,255,255,.1) 0, transparent 42%),
+    radial-gradient(circle at 90% 8%, rgba(255,255,255,.08) 0, transparent 36%),
+    radial-gradient(rgba(255,255,255,.14) 1.4px, transparent 1.6px);
+  background-size: auto, auto, 25px 25px;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+/* Rich-text editor content (HTML is injected via innerHTML, so it can't carry utility classes) */
+.editor-body:empty::before { content: attr(data-placeholder); color: var(--color-ink-faint); }
+.editor-body h2 { font-size: 26px; font-weight: 700; margin: 10px 0; color: var(--color-ink); }
+.editor-body h3 { font-size: 20px; font-weight: 700; margin: 8px 0; color: var(--color-ink); }
+.editor-body img { max-width: 100%; border-radius: 10px; margin: 14px 0; display: block; }
+.editor-body ul { list-style: disc; padding-left: 1.5em; }
+.editor-body ol { list-style: decimal; padding-left: 1.5em; }
+.editor-body a { color: var(--color-accent-deep); text-decoration: underline; }
+.editor-body .check-item { display: flex; gap: 10px; align-items: flex-start; }
+.editor-body .check-item input { margin-top: .5em; width: 17px; height: 17px; accent-color: var(--color-accent); flex-shrink: 0; }
+.editor-body .check-item span { flex: 1; min-width: 0; }
+.editor-body .check-item.done span { text-decoration: line-through; color: var(--color-ink-faint); }
